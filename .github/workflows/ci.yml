@@ -191,7 +191,12 @@ jobs:
           while true
           do
             # if there's at least one app container and no unhealthy ones
-            if [[ "`docker ps -a --filter "name=forumownik-app" | wc -l`" -gt 1 && "`docker ps -a --filter "name=forumownik-app" | grep -v "healthy" | wc -l`" -eq 1 ]]
+            if [[
+              "`docker ps -a --filter "name=forumownik-uwsgi" | wc -l`" -gt 1 
+              && "`docker ps -a --filter "name=forumownik-uwsgi" | grep -v "healthy" | wc -l`" -eq 1 
+              && "`docker ps -a --filter "name=forumownik-nginx" | wc -l`" -gt 1 
+              && "`docker ps -a --filter "name=forumownik-nginx" | grep -v "healthy" | wc -l`" -eq 1 
+            ]]
             then
               break
             fi
