@@ -58,7 +58,7 @@ services:
           "/dev/null",
           "-H",
           "Host: ${DJANGO_HOST}",
-          "http://localhost/debug/hostname",
+          "http://localhost:8080/debug/hostname",
         ]
       interval: 3s
       timeout: 3s
@@ -88,7 +88,7 @@ services:
           "/dev/null",
           "-H",
           "Host: ${DJANGO_HOST}",
-          "http://localhost/static/test.txt",
+          "http://localhost:8080/static/test.txt",
         ]
       interval: 3s
       timeout: 3s
