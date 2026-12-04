@@ -15,11 +15,13 @@ services:
       interval: 3s
       timeout: 3s
       retries: 5
+    network_mode: bridge
 
   valkey:
     image: docker.io/valkey/valkey:9-alpine
     runtime: runsc
     restart: unless-stopped
+    network_mode: bridge
 
   migrate:
     image: ghcr.io/mini-bomba/forumownik:uwsgi
@@ -33,6 +35,10 @@ services:
       - migrate
     restart: no
     env_file: .env
+    network_mode: bridge
+    links:
+      - db
+      - valkey
     depends_on:
       db:
         condition: service_healthy
@@ -67,6 +73,12 @@ services:
       interval: 3s
       timeout: 3s
       retries: 5
+    network_mode: bridge
+    dns:
+      - 1.1.1.1
+    links:
+      - db
+      - valkey
     depends_on:
       db:
         condition: service_healthy
@@ -82,6 +94,7 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.forumownik-nginx.rule=Host(`${DJANGO_HOST}`) && PathPrefix(`/static`)"
+    network_mode: bridge
     healthcheck:
       test:
         [
