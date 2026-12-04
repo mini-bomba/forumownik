@@ -46,7 +46,7 @@ services:
     env_file: .env
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.forumownik.rule=Host(`${DJANGO_HOST}`)"
+      - "traefik.http.routers.forumownik-uwsgi.rule=Host(`${DJANGO_HOST}`)"
     healthcheck:
       test:
         [
@@ -76,7 +76,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.forumownik.rule=Host(`${DJANGO_HOST}`) && PathPrefix(`/static`)"
+      - "traefik.http.routers.forumownik-nginx.rule=Host(`${DJANGO_HOST}`) && PathPrefix(`/static`)"
     healthcheck:
       test:
         [
