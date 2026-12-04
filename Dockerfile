@@ -17,7 +17,8 @@ WORKDIR /app
 # install deps from the wheel-builder step
 RUN --mount=type=bind,from=wheel-builder,source=/app/wheel,dst=/app/wheel \
     pip install --no-cache-dir /app/wheel/* \
- && adduser -DH django
+ && adduser -DH django \
+ && apk add --no-cache curl
 
 COPY --parents manage.py forumownik config /app/
 COPY docker/uwsgi.ini /etc/uwsgi.ini
