@@ -119,21 +119,21 @@ jobs:
       - name: Scan image with trivy
         run: |
           zstd -d docker-images/*.tar.zst
-          mkdir trivy
-          ./trivy image --severity HIGH,CRITICAL ghcr.io/mini-bomba/forumownik:uwsgi --format json -o trivy/uwsgi.json --input docker-images/uwsgi.tar
-          ./trivy image --severity HIGH,CRITICAL ghcr.io/mini-bomba/forumownik:nginx --format json -o trivy/nginx.json --input docker-images/nginx.tar
+          mkdir trivy-results
+          ./trivy image --severity HIGH,CRITICAL ghcr.io/mini-bomba/forumownik:uwsgi --format json -o trivy-results/uwsgi.json --input docker-images/uwsgi.tar
+          ./trivy image --severity HIGH,CRITICAL ghcr.io/mini-bomba/forumownik:nginx --format json -o trivy-results/nginx.json --input docker-images/nginx.tar
           # spam out warnings
           echo "warnings for uwsgi"
-          jq -r '.Results.[].Vulnerabilities | select(. != null) | flatten | map("::warning::" + .Severity + ", " + .PkgID + ": " + .Title + " (fixed in " + .FixedVersion + ")").[]' trivy/uwsgi.json
+          jq -r '.Results.[].Vulnerabilities | select(. != null) | flatten | map("::warning::" + .Severity + ", " + .PkgID + ": " + .Title + " (fixed in " + .FixedVersion + ")").[]' trivy-results/uwsgi.json
           echo "warnings for nginx"
-          jq -r '.Results.[].Vulnerabilities | select(. != null) | flatten | map("::warning::" + .Severity + ", " + .PkgID + ": " + .Title + " (fixed in " + .FixedVersion + ")").[]' trivy/nginx.json
+          jq -r '.Results.[].Vulnerabilities | select(. != null) | flatten | map("::warning::" + .Severity + ", " + .PkgID + ": " + .Title + " (fixed in " + .FixedVersion + ")").[]' trivy-results/nginx.json
 
       - name: Upload scan results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: trivy-results
-          path: trivy
+          path: trivy-results
           if-no-files-found: error
           archive: true
 
