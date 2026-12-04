@@ -114,6 +114,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ needs.build-docker.outputs.artifact }}
+          path: docker-images
 
       - name: Scan image with trivy
         run: |
@@ -161,6 +162,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ needs.build-docker.outputs.artifact }}
+          path: docker-images
 
       - name: Clone repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -237,7 +239,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ needs.build-docker.outputs.artifact }}
-          skip-decompress: true
+          path: docker-images
       - name: Authenticate with ghcr.io
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
