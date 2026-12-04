@@ -1,7 +1,7 @@
 # NOTE: this is a dev-only compose, will not be used production
 services:
   db:
-    image: docker.io/library/postgres:18-alpine
+    image: docker.io/library/postgres:19-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
