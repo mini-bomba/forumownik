@@ -50,6 +50,8 @@ jobs:
         run: |
           # create envfile
           echo "$ENVFILE" > .env
+          # revert runtime to runc (gha doesn't support runsc)
+          sed -ie 's/runtime: runsc/runtime: runc/g' prod-compose.yml
           # start from compose
           docker compose -f prod-compose.yml up -d
           # let it spin up
@@ -182,6 +184,8 @@ jobs:
         run: |
           # create envfile
           echo "$ENVFILE" > .env
+          # revert runtime to runc (gha doesn't support runsc)
+          sed -ie 's/runtime: runsc/runtime: runc/g' prod-compose.yml
           # start from compose
           docker compose -f prod-compose.yml up -d
           # let it spin up
