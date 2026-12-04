@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
 
   migrate:
-    image: ghcr.io/mini-bomba/forumownik:latest
+    image: ghcr.io/mini-bomba/forumownik:uwsgi
     environment:
       DB_HOST: db
       DB_PORT: 5432
@@ -36,8 +36,8 @@ services:
       valkey:
         condition: service_started
 
-  app:
-    image: ghcr.io/mini-bomba/forumownik:latest
+  uwsgi:
+    image: ghcr.io/mini-bomba/forumownik:uwsgi
     restart: unless-stopped
     environment:
       DB_HOST: db
@@ -70,6 +70,29 @@ services:
         condition: service_started
       migrate:
         condition: service_completed_successfully
+
+  nginx:
+    image: ghcr.io/mini-bomba/forumownik:nginx
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.forumownik.rule=Host(`${DJANGO_HOST}`) && PathPrefix(`/static`)"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "--silent",
+          "--fail",
+          "-o",
+          "/dev/null",
+          "-H",
+          "Host: ${DJANGO_HOST}",
+          "http://localhost/static/test.txt",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 5
 
 volumes:
   pgdata:

@@ -38,8 +38,11 @@ jobs:
 
       - name: Attempt to build the image
         run: |
-          docker build -t ghcr.io/mini-bomba/forumownik:latest .
-          docker image save ghcr.io/mini-bomba/forumownik:latest | zstd > docker-image.tar.zst
+          docker build -t ghcr.io/mini-bomba/forumownik:uwsgi --target runtime .
+          docker build -t ghcr.io/mini-bomba/forumownik:nginx --target nginx .
+          mkdir docker-images
+          docker image save ghcr.io/mini-bomba/forumownik:uwsgi | zstd > docker-images/uwsgi.tar.zst
+          docker image save ghcr.io/mini-bomba/forumownik:nginx | zstd > docker-images/nginx.tar.zst
 
       - name: Quick image test
         env:
@@ -72,10 +75,10 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         id: upload
         with:
-          name: docker-image
-          path: docker-image.tar.zst
+          name: docker-images
+          path: docker-images
           if-no-files-found: error
-          archive: false
+          archive: true
     outputs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
 
@@ -102,27 +105,31 @@ jobs:
           echo "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf trivy.tar.gz" | sha256sum -c -
           tar -xf trivy.tar.gz
 
-      - name: Download the docker image
+      - name: Download the docker images
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ needs.build-docker.outputs.artifact }}
-          skip-decompress: true
 
       - name: Scan image with trivy
         run: |
-          zstd -d docker-image.tar.zst
-          ./trivy image --severity HIGH,CRITICAL ghcr.io/mini-bomba/forumownik:latest --format json -o trivy.json --input docker-image.tar
+          zstd -d docker-images/*.tar.zst
+          mkdir trivy
+          ./trivy image --severity HIGH,CRITICAL ghcr.io/mini-bomba/forumownik:uwsgi --format json -o trivy/uwsgi.json --input docker-images/uwsgi.tar
+          ./trivy image --severity HIGH,CRITICAL ghcr.io/mini-bomba/forumownik:nginx --format json -o trivy/nginx.json --input docker-images/nginx.tar
           # spam out warnings
-          jq -r '.Results.[].Vulnerabilities | select(. != null) | flatten | map("::warning::" + .Severity + ", " + .PkgID + ": " + .Title + " (fixed in " + .FixedVersion + ")").[]' trivy.json
+          echo "warnings for uwsgi"
+          jq -r '.Results.[].Vulnerabilities | select(. != null) | flatten | map("::warning::" + .Severity + ", " + .PkgID + ": " + .Title + " (fixed in " + .FixedVersion + ")").[]' trivy/uwsgi.json
+          echo "warnings for nginx"
+          jq -r '.Results.[].Vulnerabilities | select(. != null) | flatten | map("::warning::" + .Severity + ", " + .PkgID + ": " + .Title + " (fixed in " + .FixedVersion + ")").[]' trivy/nginx.json
 
       - name: Upload scan results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: trivy-results
-          path: trivy.json
+          path: trivy
           if-no-files-found: error
-          archive: false
+          archive: true
 
   gitleaks:
     name: "Secret scanning: gitleaks"
@@ -149,7 +156,6 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ needs.build-docker.outputs.artifact }}
-          skip-decompress: true
 
       - name: Clone repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -158,7 +164,9 @@ jobs:
           path: forumownik
 
       - name: Import docker image
-        run: docker image load -i docker-image.tar.zst
+        run: |
+          docker image load -i docker-images/uwsgi.tar.zst
+          docker image load -i docker-images/nginx.tar.zst
 
       - name: Start the app
         working-directory: forumownik
@@ -199,7 +207,7 @@ jobs:
             --network forumownik_default \
             -v $PWD/output:/output \
             ghcr.io/sullo/nikto:latest \
-            -h http://app:80 \
+            -h http://uwsgi:8080 \
             -o /output/nikto.json \
             -Tuning x567
 
@@ -239,12 +247,18 @@ jobs:
           SHA: ${{ github.sha }}
           IMAGE_NAME: ghcr.io/mini-bomba/forumownik
         run: |
-          docker image load -i docker-image.tar.zst
-          DIGEST="`docker image inspect ghcr.io/mini-bomba/forumownik:latest --format "{{ .Id }}"`"
-          docker image tag $IMAGE_NAME:latest $IMAGE_NAME:$SHA
-          docker image push $IMAGE_NAME:latest
-          docker image push $IMAGE_NAME:$SHA
-          cosign sign --yes $IMAGE_NAME@$DIGEST
+          docker image load -i docker-images/uwsgi.tar.zst
+          docker image load -i docker-images/nginx.tar.zst
+          UWSGI_DIGEST="`docker image inspect ghcr.io/mini-bomba/forumownik:uwsgi --format "{{ .Id }}"`"
+          NGINX_DIGEST="`docker image inspect ghcr.io/mini-bomba/forumownik:nginx --format "{{ .Id }}"`"
+          docker image tag $IMAGE_NAME:uwsgi $IMAGE_NAME:uwsgi-$SHA
+          docker image tag $IMAGE_NAME:nginx $IMAGE_NAME:nginx-$SHA
+          docker image push $IMAGE_NAME:uwsgi
+          docker image push $IMAGE_NAME:nignx
+          docker image push $IMAGE_NAME:uwsgi-$SHA
+          docker image push $IMAGE_NAME:nginx-$SHA
+          cosign sign --yes $IMAGE_NAME@$UWSGI_DIGEST
+          cosign sign --yes $IMAGE_NAME@$NGINX_DIGEST
 
   deploy:
     runs-on: ubuntu-latest
