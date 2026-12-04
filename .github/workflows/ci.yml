@@ -266,7 +266,7 @@ jobs:
           docker image tag $IMAGE_NAME:uwsgi $IMAGE_NAME:uwsgi-$SHA
           docker image tag $IMAGE_NAME:nginx $IMAGE_NAME:nginx-$SHA
           docker image push $IMAGE_NAME:uwsgi
-          docker image push $IMAGE_NAME:nignx
+          docker image push $IMAGE_NAME:nginx
           docker image push $IMAGE_NAME:uwsgi-$SHA
           docker image push $IMAGE_NAME:nginx-$SHA
           cosign sign --yes $IMAGE_NAME@$UWSGI_DIGEST
