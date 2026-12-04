@@ -220,7 +220,6 @@ jobs:
             --rm \
             -h nikto \
             --name nikto \
-            --network forumownik_default \
             -v $PWD/output:/output \
             ghcr.io/sullo/nikto:latest \
             -h http://uwsgi:8080 \
