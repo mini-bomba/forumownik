@@ -1,10 +1,12 @@
 from django.contrib.auth.models import User
 from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, render
+from django.views.decorators.cache import never_cache
 
 from ..models import Thread
 
 
+@never_cache
 def show(request, user_id: int):
     user = get_object_or_404(User, id=user_id)
     threads = (

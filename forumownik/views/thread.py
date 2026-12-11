@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import BadRequest
 from django.db.models import Count, Prefetch, Sum
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
 from django_ratelimit.decorators import ratelimit
 
 from ..forms.thread import CreateCommentForm, CreateThreadForm
@@ -18,6 +19,7 @@ def make_filename() -> str:
     return "".join(rng.choices(FILENAME_CHARSET, k=16))
 
 
+@never_cache
 def show(request, thread_id: int):
     qs = Thread.objects.annotate(score=Sum("threadvote__score", default=0), comments=Count("comment")).prefetch_related(
         "author", "category"
@@ -39,6 +41,7 @@ def show(request, thread_id: int):
     )
 
 
+@never_cache
 def show_comment(request, thread_id: int, comment_id: int):
     thread_qs = Thread.objects.annotate(
         score=Sum("threadvote__score", default=0), comments=Count("comment")
@@ -52,6 +55,7 @@ def show_comment(request, thread_id: int, comment_id: int):
     return render(request, "thread_show.html", {"thread": comment.thread, "comment": comment, "authuser": request.user})
 
 
+@never_cache
 @login_required
 @ratelimit(group="posts", key="user", rate="1/m", method=ratelimit.UNSAFE)
 def create_thread(request, category_id: int):
@@ -87,6 +91,7 @@ def create_thread(request, category_id: int):
     return redirect("thread_show", thread_id=thread.id)
 
 
+@never_cache
 @login_required
 @ratelimit(group="posts", key="user", rate="1/m", method=ratelimit.UNSAFE)
 def create_root_comment(request, thread_id: int):
