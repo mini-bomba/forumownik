@@ -36,6 +36,11 @@ ALLOWED_HOSTS = [os.environ.get("DJANGO_HOST", "localhost")]
 CSRF_TRUSTED_ORIGINS = [f'https://{os.environ.get("DJANGO_HOST", "localhost")}']
 CSRF_ALLOWED_ORIGINS = [f'https://{os.environ.get("DJANGO_HOST", "localhost")}']
 CORS_ORIGINS_WHITELIST = [f'https://{os.environ.get("DJANGO_HOST", "localhost")}']
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = not DEBUG
+LANGUAGE_COOKIE_SECURE = not DEBUG
 
 # turnstile config
 TURNSTILE_SITEKEY = os.environ.get("TURNSTILE_SITEKEY")
