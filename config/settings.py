@@ -57,6 +57,7 @@ CONTENT_SECURITY_POLICY = {
         "child-src": [NONE],
         "connect-src": [NONE],
         "default-src": [NONE],
+        "base-uri": [NONE],
         "fenced-frame-src": [NONE],
         "font-src": [NONE],
         "frame-src": ["https://challenges.cloudflare.com/"],
