@@ -51,7 +51,7 @@ CONTENT_SECURITY_POLICY = {
     "DIRECTIVES": {
         "child-src": [NONE],
         "connect-src": [NONE],
-        "default-src": [SELF],
+        "default-src": [NONE],
         "fenced-frame-src": [NONE],
         "font-src": [NONE],
         "frame-src": ["https://challenges.cloudflare.com/"],
